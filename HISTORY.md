@@ -1,0 +1,49 @@
+- Project idea defined: a 2D world where little bots hunt for food and evolve different strategies over generations.
+- Explored similar existing projects on the web:
+  - `mapyr/evolutionary-agent-simulation` (GitHub)
+  - DuncanDHall "Natural Evolution" (Pygame)
+  - `wll1521/genetic-algorithm-grid-game` (GitHub)
+- Chose Python with `numpy`, `matplotlib`, and `pygame` for simulation and visualization.
+- Selected `deap` as the genetic algorithm library.
+- Kept `pytorch` as an optional dependency, to be added only if a neural network is introduced.
+- Adopted a purely functional programming style for the entire project: pure functions, immutable data structures, no in-place mutation.
+- Created the project directory `/home/antsa/AppProjects/evobots`.
+- Created a virtual environment with `uv venv` (Python 3.14.6, declared via `.python-version` requiring `>=3.14`).
+- pyproject.toml declares `pygame>=2.6.1` as a dependency; packages not yet installed via pip.
+- pygame installation initially failed with `Unable to run "sdl-config"` — system SDL2 development libraries (`libsdl2-dev`, `libsdl2-image-dev`, `libsdl2-mixer-dev`, `libsdl2-ttf-dev`) are required.
+- Added `AGENT.md` describing the project overview, stack, setup, planned modules, and the evolution loop.
+- Updated `AGENT.md` to use `deap` for the genetic algorithm and mark `pytorch` as optional.
+- Updated `AGENT.md` to state the purely functional style as a project-wide requirement.
+- Learned pygame fundamentals: initialization, display setup, event loop, state update, rendering, `Clock`/`tick`, colors and drawing primitives, surfaces/`blit`, and clean shutdown.
+- Built a minimal working example: a 1000×800 window with an event loop, fill, `flip`, and `clock.tick(60)`.
+- Wrote `main.py` with a single red square moving under keyboard control (`W`, `S`, `X`, `C`).
+- Requested behavior: make the square move automatically and stay within the screen width.
+- Solution provided: add a constant velocity vector (`pygame.Vector2`) updated with `dt`, then clamp or bounce at the screen edges.
+- Refactored `main.py` into a functional structure importing `create_world` and `animate_world` from `world`.
+- Implemented `agent.py`:
+  - `Agent` dataclass holding `color`, `pos`, `vel` (size via module constant `AGENT_SIZE = 20`).
+  - `agent_velocity()` random initializer (cardinal directions).
+  - `create_agent` validates position within screen bounds.
+  - `draw_agent` draws a filled `AGENT_SIZE`×`AGENT_SIZE` square.
+  - `move_agent` returns a new agent (`deepcopy`) instead of mutating, bounces off all four edges using `x_limits`/`y_limits` tuples.
+- Implemented `food.py`:
+  - `Food` dataclass holding `pos` and `energy` (size via module constant `FOOD_SIZE = 5`).
+  - `create_food` constructor.
+  - `draw_food` draws a green circle.
+- Implemented `world.py`:
+  - `World` dataclass holding `width`, `height`, `foods` list, `agents` list.
+  - `create_world` randomly places foods and agents within screen bounds.
+  - `animate_world` deep-copies the world, draws foods and agents, returns a new immutable world each tick.
+  - `animate_agent` draws then moves a single agent within world limits.
+- Implemented `main.py` as the pygame entry point: 1000×800 window, event loop, purple fill, `animate_world` each tick, `clock.tick(60)`.
+- Outlined remaining modules for evolution:
+  - `evolver.py` — DEAP genetic algorithm setup (planned).
+  - `simulate.py` — generation loop and fitness evaluation (planned).
+  - `config.py` — constants (planned).
+  - `brain.py` — brain interface (planned).
+- Analyzed a reference artificial-life screenshot: black background, small green food dots, larger colored agent squares, and a top-left HUD showing population, mean/max age, personality distribution, deaths, top genome, tick, FPS, and TPS.
+- Designed a continuous-space world to match it:
+  - Immutable dataclasses `Food`, `Agent`, and `World`.
+  - Pure `create_foods`, `create_agents`, `init_world`, `step_world`.
+  - `draw_world` (green food dots, colored agent squares) and `draw_hud` (yellow stat text).
+  - A main loop skeleton tying initialization, stepping, rendering, and HUD together.

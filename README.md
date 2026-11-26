@@ -1,2 +1,3 @@
-# evobot
+# Evobots
+
 Evolving Food-Hunting Bots
