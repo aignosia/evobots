@@ -42,17 +42,17 @@ def init_world(screen: pygame.Surface, width: float, height: float, food_num: in
     return World(width, height, foods, agents)
 
 
-def animate_agent(screen: pygame.Surface, agent: Agent, world: World, dt: float):
+def animate_agent(screen: pygame.Surface, agent: Agent, world: World):
     new_agent = deepcopy(agent)
     draw_agent(new_agent, screen)
-    new_agent = move_agent(new_agent, dt, (0, world.width), (0, world.height))
+    new_agent = move_agent(new_agent, (0, world.width), (0, world.height))
     return new_agent
 
 
-def step_world(screen: pygame.Surface, world: World, dt: float):
+def step_world(screen: pygame.Surface, world: World):
     new_world = deepcopy(world)
 
     [draw_food(screen, f) for f in new_world.foods]
-    new_world.agents = [animate_agent(screen, a, world, dt) for a in new_world.agents]
+    new_world.agents = [animate_agent(screen, a, world) for a in new_world.agents]
 
     return new_world

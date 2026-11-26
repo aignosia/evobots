@@ -47,3 +47,7 @@
   - Pure `create_foods`, `create_agents`, `init_world`, `step_world`.
   - `draw_world` (green food dots, colored agent squares) and `draw_hud` (yellow stat text).
   - A main loop skeleton tying initialization, stepping, rendering, and HUD together.
+- Implemented discrete stepping by capping the main loop to 2 steps per second with `clock.tick(2)`: exactly one `step_world` call per rendered frame, with no `dt`, `STEP_SIZE`, or accumulator anywhere in `main.py`/`world.py`/`agent.py`.
+- Agents change direction every step: `move_agent` assigns a fresh `agent_velocity()` on each call (`AGENT_VELOCITY = 10`); on wall contact the position is clamped and the perpendicular velocity component is set to `0` instead of mirrored. Removed unused `TURN_MIN_STEPS`/`TURN_MAX_STEPS` constants from `agent.py`.
+- Updated `AGENT.md` with a rule: every code change must be recorded in `HISTORY.md` with a brief description.
+

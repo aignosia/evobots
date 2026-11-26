@@ -11,8 +11,6 @@ screen = pygame.display.set_mode((WIDTH, HEIGHT))
 pygame.display.set_caption("Evobot")
 clock = pygame.time.Clock()
 running = True
-dt = 0
-
 
 world = init_world(screen, WIDTH, HEIGHT, 200, 10)
 
@@ -22,9 +20,10 @@ while running:
             running = False
 
     screen.fill("#1a1a2e")
-    world = step_world(screen, world, dt)
+
+    dt = clock.tick(2)
+    world = step_world(screen, world)
 
     pygame.display.flip()
-    dt = clock.tick(60) / 1000
 
 pygame.quit()

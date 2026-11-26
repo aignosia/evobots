@@ -6,6 +6,8 @@ A functional simulation where agents hunt for food on a 2D grid. All logic is ex
 ## Read First
 Before acting on any task, read `HISTORY.md` to understand the project's current state, past decisions, and what has already been built.
 
+**Every code change must be recorded in `HISTORY.md`** with a brief entry describing what was changed and why.
+
 ## Stack
 - Python 3.x (functional style)
 - `uv` for environment management
