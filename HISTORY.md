@@ -50,4 +50,15 @@
 - Implemented discrete stepping by capping the main loop to 2 steps per second with `clock.tick(2)`: exactly one `step_world` call per rendered frame, with no `dt`, `STEP_SIZE`, or accumulator anywhere in `main.py`/`world.py`/`agent.py`.
 - Agents change direction every step: `move_agent` assigns a fresh `agent_velocity()` on each call (`AGENT_VELOCITY = 10`); on wall contact the position is clamped and the perpendicular velocity component is set to `0` instead of mirrored. Removed unused `TURN_MIN_STEPS`/`TURN_MAX_STEPS` constants from `agent.py`.
 - Updated `AGENT.md` with a rule: every code change must be recorded in `HISTORY.md` with a brief description.
+- Fixed velocity-direction mismatch: `next_agent_state()` returns current position/velocity; agent moves by its actual stored velocity each tick.
+- Added `AGENT_COLOR`, `AGENT_TRACE_COLOR`, `AGENT_VISION_DIST`, `AGENT_MOVE_ENERGY` constants to `agent.py`.
+- Added `prev_pos` field to `Agent` for trace path visualization.
+- Fixed self-collision bug: exclude self from obstacle filtering in `next_agent_spatial_state`.
+- Deleted `food.py` — food logic moved into `world.py`.
+- Made `World` and `Food` frozen dataclasses (`@dataclass(frozen=True)`) for immutability.
+- Changed `step_world` return type from dict to `dict` containing `width`, `height`, `agents`, `foods`, `food_num`, `next_food_creation_turn`.
+- Updated `main.py`: removed direct screen access, uses `SCREEN` surface, `clock.tick(2)`, calls `simulation.set_world(step_world(simulation.world))`, `simulation.draw_world(screen)`.
+- Main loop runs at 2 FPS, one `step_world` per frame.
+- Kept string-tag protocol (`"x_lim"`, `"y_lim"`, `"agent"`, `"food"`) for now; will replace with typed args later.
+- Evolver modules (`evolver.py`, `simulate.py`, `config.py`, `brain.py`) remain planned for future implementation.
 
