@@ -61,4 +61,4 @@
 - Main loop runs at 2 FPS, one `step_world` per frame.
 - Kept string-tag protocol (`"x_lim"`, `"y_lim"`, `"agent"`, `"food"`) for now; will replace with typed args later.
 - Evolver modules (`evolver.py`, `simulate.py`, `config.py`, `brain.py`) remain planned for future implementation.
-
+- Refactor to pure functional core (commit 6baec15): rewrote core simulation to pure functions, frozen dataclasses (`Food`, `Agent`, `World`), removed pygame from `agent.py`, replaced `deepcopy` with `itertools.chain`, changed `step_world` return shape from dict to `dict` with fields `width`, `height`, `agents`, `foods`, `food_num`, `next_food_creation_turn`, added color constants, added `prev_pos` trace field, fixed self-collision via explicit exclusion, removed unused `TURN_MIN_STEPS`/`TURN_MAX_STEPS`, kept string-tag protocol. Recorded in AGENT.md rule: every code change must be logged here.

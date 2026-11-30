@@ -1,35 +1,28 @@
 import random
-from copy import deepcopy
 from dataclasses import dataclass
-from functools import reduce
+from itertools import chain
 
-import pygame
-
-from agent import AGENT_SIZE, Agent, create_agent, next_agent_state
-
-FOOD_SIZE = 5
-FOOD_ENERGY = 10
-FOOD_CREATION_TURN = 10
+from agent import (
+    Agent,
+    AgentProps,
+    create_agent,
+    step_agent,
+)
+from food import Food, FoodProps, create_food
 
 
 @dataclass(frozen=True)
 class World:
-    width: float
-    height: float
     foods: list[Food]
     agents: list[Agent]
-    food_num: int
     next_food_creation_turn: int
 
 
-@dataclass(frozen=True)
-class Food:
-    pos: pygame.Vector2
-    energy: int
-
-
-def create_food(pos: tuple[float, float]):
-    return Food(pygame.Vector2(pos), FOOD_ENERGY)
+@dataclass
+class WorldProps:
+    agent_num: int
+    food_num: int
+    food_creation_turn: int
 
 
 def random_coordinate(
@@ -41,64 +34,70 @@ def random_coordinate(
     )
 
 
-def init_world(width: float, height: float, food_num: int, agent_num: int) -> World:
+def init_world(
+    x_lim: tuple[float, float],
+    y_lim: tuple[float, float],
+    world_props: WorldProps,
+    food_props: FoodProps,
+    agent_props: AgentProps,
+) -> World:
     foods = [
-        create_food(random_coordinate((0, width), (0, height), FOOD_SIZE)) for _ in range(food_num)
+        create_food(
+            random_coordinate(x_lim, y_lim, food_props.size),
+            food_props.energy,
+        )
+        for _ in range(world_props.food_num)
     ]
     agents = [
-        create_agent(random_coordinate((0, width), (0, height), AGENT_SIZE))
-        for _ in range(agent_num)
+        create_agent(random_coordinate(x_lim, y_lim, agent_props.size), agent_props.vel)
+        for _ in range(world_props.agent_num)
     ]
-    return World(width, height, foods, agents, food_num, FOOD_CREATION_TURN)
+    return World(foods, agents, world_props.food_creation_turn)
 
 
-def step_world(world: World) -> dict:
-    objects = (
+def step_world(
+    world: World,
+    x_lim: tuple[float, float],
+    y_lim: tuple[float, float],
+    world_props: WorldProps,
+    food_props: FoodProps,
+    agent_props: AgentProps,
+) -> dict:
+    vision_objects = (
         [
-            ("x_lim", pygame.Vector2((0, world.width))),
-            ("y_lim", pygame.Vector2((0, world.height))),
+            ("x_lim", x_lim),
+            ("y_lim", y_lim),
         ]
         + [("agent", agent.pos) for agent in world.agents]
         + [("food", food.pos) for food in world.foods]
     )
 
-    next_agent_states = (next_agent_state(a, objects) for a in world.agents)
+    agents, eaten_foods = (
+        zip(*(step_agent(a, agent_props, vision_objects, world.foods) for a in world.agents))
+        if world.agents
+        else ([], [])
+    )
+    agents = list(filter(lambda a: a.energy > 0, agents))
 
-    new_foods = deepcopy(world.foods)
-
-    new_agents = []
-    for agent_state in next_agent_states:
-        eaten_foods = list(
-            filter(
-                lambda f: (
-                    agent_state["pos"].x <= f.pos.x <= agent_state["pos"].x + AGENT_SIZE
-                    and agent_state["pos"].y <= f.pos.y <= agent_state["pos"].y + AGENT_SIZE
-                ),
-                world.foods,
-            )
-        )
-
-        if eaten_foods:
-            agent_state["energy"] += reduce(lambda x, y: x + y, (f.energy for f in eaten_foods))
-            for food in eaten_foods:
-                new_foods.remove(food)
-
-        if agent_state["energy"] > 0:
-            new_agents.append(Agent(**agent_state))
-
-    next_food_creation_turn = world.next_food_creation_turn - 1
-    if world.next_food_creation_turn <= 0:
-        new_foods += [
-            create_food(random_coordinate((0, world.width), (0, world.height), FOOD_SIZE))
-            for _ in range(world.food_num - len(new_foods))
+    left_foods = list(filter(lambda f: f not in chain(*eaten_foods), world.foods))
+    new_foods = (
+        [
+            create_food(random_coordinate(x_lim, y_lim, food_props.size), food_props.energy)
+            for _ in range(world_props.food_num - len(left_foods))
         ]
-        next_food_creation_turn = FOOD_CREATION_TURN
+        if world.next_food_creation_turn <= 0
+        else []
+    )
+    foods = left_foods + new_foods
+
+    next_food_creation_turn = (
+        world_props.food_creation_turn
+        if world.next_food_creation_turn <= 0
+        else world.next_food_creation_turn - 1
+    )
 
     return {
-        "width": world.width,
-        "height": world.height,
-        "agents": new_agents,
-        "foods": new_foods,
-        "food_num": world.food_num,
+        "agents": agents,
+        "foods": foods,
         "next_food_creation_turn": next_food_creation_turn,
     }
