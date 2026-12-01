@@ -2,13 +2,13 @@ import random
 from dataclasses import dataclass
 from itertools import chain
 
-from agent import (
+from .agent import (
     Agent,
     AgentProps,
     create_agent,
     step_agent,
 )
-from food import Food, FoodProps, create_food
+from .food import Food, FoodProps, create_food
 
 
 @dataclass(frozen=True)

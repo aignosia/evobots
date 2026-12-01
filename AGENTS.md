@@ -32,6 +32,7 @@ uv sync
 - `world.py` — defines immutable grid and food structures, provides pure functions for placement and updates.
 - `agent.py` — defines pure agent data classes and pure functions for sensing, acting, and fitness calculation.
 - `evolver.py` — implements functional population management, selection, crossover, mutation using DEAP's functional API.
+- `simulate.py` — drives the simulation with pure functions for stepping the world and rendering.
 
 ## Evolution Loop (functional)
 

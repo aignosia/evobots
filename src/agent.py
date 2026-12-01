@@ -3,7 +3,7 @@ import random
 from dataclasses import dataclass
 from functools import reduce
 
-from food import Food
+from .food import Food
 
 
 @dataclass(frozen=True)
